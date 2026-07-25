@@ -50,7 +50,13 @@
 
 <div class="contenido">
 
-    <h1>Muebles</h1>
+    <!-- ENCABEZADO CON TÍTULO Y BOTÓN DE CREAR -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Muebles</h1>
+        <a href="/crear_mueble" class="btn btn-success btn-lg">
+            + Crear nuevo mueble
+        </a>
+    </div>
 
     <hr>
 
@@ -126,13 +132,30 @@
 
                         </a>
 
-                        <a
-                            href="/editar_producto/{{ producto.id }}"
-                            class="btn btn-warning">
+                        <!-- BOTONES EDITAR Y ELIMINAR EN LA MISMA FILA -->
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <a
+                                    href="/editar_producto/{{ producto.id }}"
+                                    class="btn btn-warning w-100">
 
-                            Editar
+                                    Editar
 
-                        </a>
+                                </a>
+                            </div>
+                            <div class="col-6">
+                                <form
+                                    action="/eliminar_producto/{{ producto.id }}"
+                                    method="POST"
+                                    onsubmit="return confirm('¿Seguro que deseas eliminar este mueble?');">
+
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        Eliminar
+                                    </button>
+
+                                </form>
+                            </div>
+                        </div>
 
                     </div>
 
