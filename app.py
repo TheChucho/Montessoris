@@ -16,17 +16,11 @@ app.config["MYSQL_CURSORCLASS"] = "DictCursor"
 
 mysql = MySQL(app)
 
-# SUBIDA DE IMÁGENES
 UPLOAD_FOLDER = "static/uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
-
-
-# ==========================================
-# RUTAS DE AUTENTICACIÓN (LOGIN Y REGISTRO)
-# ==========================================
 
 @app.route("/")
 def login():
@@ -44,7 +38,6 @@ def validar():
     cursor.execute("SELECT * FROM usuarios WHERE usuario=%s", (usuario,))
     cuenta = cursor.fetchone()
 
-    # Comprobamos la contraseña (soporta hash o texto plano para usuarios antiguos)
     if cuenta:
         password_correcta = False
         if cuenta["password"].startswith("pbkdf2:sha256:") or cuenta["password"].startswith("scrypt:"):
@@ -74,18 +67,15 @@ def registro():
         usuario = request.form["usuario"]
         password = request.form["password"]
 
-        # Encriptamos la contraseña con hash seguro
         password_hashed = generate_password_hash(password)
 
         cursor = mysql.connection.cursor()
 
-        # Validar si el usuario ya existe
         cursor.execute("SELECT * FROM usuarios WHERE usuario=%s", (usuario,))
         if cursor.fetchone():
             flash("El nombre de usuario ya está registrado.")
             return redirect("/registro")
 
-        # Insertar nuevo usuario
         cursor.execute(
             "INSERT INTO usuarios(nombre, usuario, password) VALUES(%s, %s, %s)",
             (nombre, usuario, password_hashed)
@@ -103,11 +93,6 @@ def logout():
     session.clear()
     flash("Sesión cerrada correctamente")
     return redirect("/")
-
-
-# ==========================================
-# DASHBOARD Y REPORTES
-# ==========================================
 
 @app.route("/dashboard")
 def dashboard():
@@ -136,10 +121,6 @@ def dashboard():
         ventas=total_ventas
     )
 
-
-# ==========================================
-# GESTIÓN DE INVENTARIO Y PRODUCTOS
-# ==========================================
 
 @app.route("/inventario")
 def inventario():
@@ -286,8 +267,6 @@ def buscar_producto():
 
     return render_template("inventario.html", productos=productos, categorias=categorias)
 
-
-# VISTAS POR CATEGORÍAS
 @app.route("/muebles")
 def muebles():
     if "login" not in session: return redirect("/")
@@ -315,11 +294,6 @@ def colchones():
     cursor = mysql.connection.cursor()
     cursor.execute("SELECT * FROM productos WHERE categoria_id = 4")
     return render_template("colchones.html", productos=cursor.fetchall())
-
-
-# ==========================================
-# CLIENTES Y PROVEEDORES
-# ==========================================
 
 @app.route("/clientes")
 def clientes():
@@ -423,11 +397,6 @@ def eliminar_proveedor(id):
     mysql.connection.commit()
     flash("Proveedor eliminado.")
     return redirect("/proveedores")
-
-
-# ==========================================
-# VENTAS, REPORTES Y SPACEVIEW 3D
-# ==========================================
 
 @app.route("/ventas")
 def ventas():
