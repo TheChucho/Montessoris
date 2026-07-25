@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Proveedores | Montessori 3D</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>Montessori 3D</h2>
+
+    <a href="/dashboard">Dashboard</a>
+
+    <a href="/inventario">Inventario</a>
+
+    <a href="/muebles">Muebles</a>
+
+    <a href="/comedores">Comedores</a>
+
+    <a href="/basecamas">Base Camas</a>
+
+    <a href="/colchones">Colchones</a>
+
+    <a href="/clientes">Clientes</a>
+
+    <a href="/proveedores" class="activo">Proveedores</a>
+
+    <a href="/ventas">Ventas</a>
+
+    <a href="/reportes">Reportes</a>
+
+    <a href="/logout">Cerrar sesión</a>
+
+</div>
+
+<div class="contenido">
+
+    <h1>Gestión de Proveedores</h1>
+
+    <hr>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+        <div class="alert alert-success">
+            {{ mensajes[0] }}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow p-4">
+
+        <h3>Registrar Proveedor</h3>
+
+        <form action="/guardar_proveedor" method="POST">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <label>Empresa</label>
+
+                    <input
+                        type="text"
+                        name="empresa"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label>Contacto</label>
+
+                    <input
+                        type="text"
+                        name="contacto"
+                        class="form-control"
+                        required>
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Teléfono</label>
+
+                    <input
+                        type="text"
+                        name="telefono"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Correo</label>
+
+                    <input
+                        type="email"
+                        name="correo"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Ciudad</label>
+
+                    <input
+                        type="text"
+                        name="ciudad"
+                        class="form-control"
+                        required>
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <button class="btn btn-success">
+
+                Registrar Proveedor
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <br>
+
+    <div class="card shadow p-4">
+
+        <h3>Lista de Proveedores</h3>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover table-bordered">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Empresa</th>
+
+                        <th>Contacto</th>
+
+                        <th>Teléfono</th>
+
+                        <th>Correo</th>
+
+                        <th>Ciudad</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for proveedor in proveedores %}
+
+                    <tr>
+
+                        <td>{{ proveedor.id }}</td>
+
+                        <td>{{ proveedor.empresa }}</td>
+
+                        <td>{{ proveedor.contacto }}</td>
+
+                        <td>{{ proveedor.telefono }}</td>
+
+                        <td>{{ proveedor.correo }}</td>
+
+                        <td>{{ proveedor.ciudad }}</td>
+
+                        <td>
+
+                            <a
+                                href="/editar_proveedor/{{ proveedor.id }}"
+                                class="btn btn-warning btn-sm">
+
+                                Editar
+
+                            </a>
+
+                            <a
+                                href="/eliminar_proveedor/{{ proveedor.id }}"
+                                class="btn btn-danger btn-sm"
+                                onclick="return confirmarEliminar()">
+
+                                Eliminar
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

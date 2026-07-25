@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventario | Montessori 3D</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>Montessori 3D</h2>
+
+    <a href="/dashboard">Dashboard</a>
+
+    <a href="/inventario" class="activo">Inventario</a>
+
+    <a href="/muebles">Muebles</a>
+
+    <a href="/comedores">Comedores</a>
+
+    <a href="/basecamas">Base Camas</a>
+
+    <a href="/colchones">Colchones</a>
+
+    <a href="/clientes">Clientes</a>
+
+    <a href="/proveedores">Proveedores</a>
+
+    <a href="/ventas">Ventas</a>
+
+    <a href="/reportes">Reportes</a>
+
+    <a href="/logout">Cerrar sesión</a>
+
+</div>
+
+<div class="contenido">
+
+    <h1>Inventario General</h1>
+
+    <hr>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            <div class="alert alert-success">
+                {{ mensajes[0] }}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="card p-4 shadow">
+
+        <h3>Registrar Producto</h3>
+
+        <form action="/guardar_producto"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Código</label>
+
+                    <input
+                        type="text"
+                        name="codigo"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Nombre</label>
+
+                    <input
+                        type="text"
+                        name="nombre"
+                        class="form-control"
+                        required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Categoría</label>
+
+                    <select
+                        name="categoria"
+                        class="form-control">
+
+                        {% for categoria in categorias %}
+
+                        <option value="{{ categoria.id }}">
+
+                            {{ categoria.nombre }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Material</label>
+
+                    <input
+                        type="text"
+                        name="material"
+                        class="form-control">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Color</label>
+
+                    <input
+                        type="text"
+                        name="color"
+                        class="form-control">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Precio</label>
+
+                    <input
+                        type="number"
+                        name="precio"
+                        class="form-control">
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Largo (cm)</label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="largo"
+                        class="form-control">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Ancho (cm)</label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="ancho"
+                        class="form-control">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Alto (cm)</label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="alto"
+                        class="form-control">
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <label>Stock</label>
+
+                    <input
+                        type="number"
+                        name="stock"
+                        class="form-control">
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label>Imagen</label>
+
+                    <input
+                        type="file"
+                        name="imagen"
+                        class="form-control">
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <label>Descripción</label>
+
+            <textarea
+                name="descripcion"
+                class="form-control"
+                rows="4"></textarea>
+
+            <br>
+
+            <button
+                class="btn btn-success">
+
+                Guardar Producto
+
+            </button>
+
+        </form>
+
+    </div>
+
+        <br><br>
+
+    <div class="card shadow p-4">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h3>Inventario de Productos</h3>
+
+            <form action="/buscar_producto" method="GET" class="d-flex">
+
+                <input
+                    type="text"
+                    name="buscar"
+                    class="form-control"
+                    placeholder="Buscar producto...">
+
+                <button
+                    class="btn btn-primary ms-2">
+
+                    Buscar
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <br>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover table-bordered align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Imagen</th>
+
+                        <th>Código</th>
+
+                        <th>Producto</th>
+
+                        <th>Categoría</th>
+
+                        <th>Material</th>
+
+                        <th>Color</th>
+
+                        <th>Medidas</th>
+
+                        <th>Precio</th>
+
+                        <th>Stock</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for producto in productos %}
+
+                <tr>
+
+                    <td>{{ producto.id }}</td>
+
+                    <td>
+
+                        {% if producto.imagen %}
+
+                        <img
+
+                        src="{{ url_for('static', filename='uploads/' + producto.imagen) }}"
+
+                        width="90"
+
+                        class="img-thumbnail">
+
+                        {% else %}
+
+                        Sin imagen
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.codigo }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.nombre }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.categoria }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.material }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.color }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.largo }} x
+
+                        {{ producto.ancho }} x
+
+                        {{ producto.alto }} cm
+
+                    </td>
+
+                    <td>
+
+                        $ {{ producto.precio }}
+
+                    </td>
+
+                    <td>
+
+                        {{ producto.stock }}
+
+                    </td>
+
+                    <td>
+
+                        <a
+
+                        href="/editar_producto/{{ producto.id }}"
+
+                        class="btn btn-warning btn-sm">
+
+                        Editar
+
+                        </a>
+
+                        <a
+
+                        href="/eliminar_producto/{{ producto.id }}"
+
+                        class="btn btn-danger btn-sm"
+
+                        onclick="return confirmarEliminar()">
+
+                        Eliminar
+
+                        </a>
+
+                        <a
+
+                        href="/spaceview/{{ producto.id }}"
+
+                        class="btn btn-info btn-sm">
+
+                        SpaceView 3D
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ventas | Montessori 3D</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>Montessori 3D</h2>
+
+    <a href="/dashboard">Dashboard</a>
+    <a href="/inventario">Inventario</a>
+    <a href="/muebles">Muebles</a>
+    <a href="/comedores">Comedores</a>
+    <a href="/basecamas">Base Camas</a>
+    <a href="/colchones">Colchones</a>
+    <a href="/clientes">Clientes</a>
+    <a href="/proveedores">Proveedores</a>
+    <a href="/ventas" class="activo">Ventas</a>
+    <a href="/reportes">Reportes</a>
+    <a href="/logout">Cerrar sesión</a>
+
+</div>
+
+<div class="contenido">
+
+    <h1>Registro de Ventas</h1>
+
+    <hr>
+
+    {% with mensajes = get_flashed_messages() %}
+    {% if mensajes %}
+
+    <div class="alert alert-success">
+
+        {{ mensajes[0] }}
+
+    </div>
+
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow p-4">
+
+        <h3>Nueva Venta</h3>
+
+        <form action="/guardar_venta" method="POST">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <label>Cliente</label>
+
+                    <select
+                        name="cliente"
+                        class="form-control">
+
+                        {% for cliente in clientes %}
+
+                        <option value="{{ cliente.id }}">
+
+                            {{ cliente.nombre }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Producto</label>
+
+                    <select
+                        name="producto"
+                        class="form-control">
+
+                        {% for producto in productos %}
+
+                        <option value="{{ producto.id }}">
+
+                            {{ producto.nombre }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label>Cantidad</label>
+
+                    <input
+                        type="number"
+                        name="cantidad"
+                        class="form-control"
+                        min="1"
+                        required>
+
+                </div>
+
+            </div>
+
+            <br>
+
+            <button class="btn btn-success">
+
+                Registrar Venta
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <br>
+
+    <div class="card shadow p-4">
+
+        <h3>Historial de Ventas</h3>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Total</th>
+                        <th>Fecha</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for venta in ventas %}
+
+                    <tr>
+
+                        <td>{{ venta.id }}</td>
+
+                        <td>{{ venta.cliente }}</td>
+
+                        <td>{{ venta.producto }}</td>
+
+                        <td>{{ venta.cantidad }}</td>
+
+                        <td>$ {{ venta.total }}</td>
+
+                        <td>{{ venta.fecha }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

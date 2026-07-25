@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reportes | Montessori 3D</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>Montessori 3D</h2>
+
+    <a href="/dashboard">Dashboard</a>
+
+    <a href="/inventario">Inventario</a>
+
+    <a href="/muebles">Muebles</a>
+
+    <a href="/comedores">Comedores</a>
+
+    <a href="/basecamas">Base Camas</a>
+
+    <a href="/colchones">Colchones</a>
+
+    <a href="/clientes">Clientes</a>
+
+    <a href="/proveedores">Proveedores</a>
+
+    <a href="/ventas">Ventas</a>
+
+    <a href="/reportes" class="activo">Reportes</a>
+
+    <a href="/logout">Cerrar sesión</a>
+
+</div>
+
+<div class="contenido">
+
+    <h1>Centro de Reportes</h1>
+
+    <hr>
+
+    <div class="row">
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h2>{{ total_productos }}</h2>
+
+                <p>Productos Registrados</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h2>{{ total_clientes }}</h2>
+
+                <p>Clientes</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h2>{{ total_proveedores }}</h2>
+
+                <p>Proveedores</p>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card shadow text-center p-4">
+
+                <h2>${{ total_ventas }}</h2>
+
+                <p>Ventas Totales</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br>
+
+    <div class="card shadow p-4">
+
+        <h3>Productos con poco Stock</h3>
+
+        <table class="table table-striped">
+
+            <thead>
+
+                <tr>
+
+                    <th>Producto</th>
+
+                    <th>Categoría</th>
+
+                    <th>Stock</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for producto in stock_bajo %}
+
+                <tr>
+
+                    <td>{{ producto.nombre }}</td>
+
+                    <td>{{ producto.categoria }}</td>
+
+                    <td>{{ producto.stock }}</td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <br>
+
+    <div class="card shadow p-4">
+
+        <h3>Acciones rápidas</h3>
+
+        <a href="/reporte/pdf"
+           class="btn btn-danger">
+
+            Descargar PDF
+
+        </a>
+
+        <a href="/reporte/excel"
+           class="btn btn-success">
+
+            Exportar Excel
+
+        </a>
+
+        <a href="/reporte/imprimir"
+           class="btn btn-primary">
+
+            Imprimir
+
+        </a>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>
