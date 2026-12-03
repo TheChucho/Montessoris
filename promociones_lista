@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Promociones{% endblock %}
+{% block page_title %}Promociones{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-header">
+    <div>
+        <span class="section-kicker">PROMOCIONES</span>
+        <h2>Descuentos activos</h2>
+        <p>Gestiona descuentos por producto o categoría con vigencia por fechas.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('nueva_promocion') }}" class="btn-primary">
+            <i class="bi bi-plus-lg"></i>
+            Nueva promoción
+        </a>
+    </div>
+</section>
+
+<!-- Filtros rápidos -->
+<section class="inventory-filters-bar">
+    <a href="{{ url_for('promociones', filtro='todas') }}"
+       class="filter-chip {% if filtro == 'todas' %}selected{% endif %}">
+        <i class="bi bi-grid-fill"></i> Todas
+        <span class="filter-count">{{ total_promociones }}</span>
+    </a>
+    <a href="{{ url_for('promociones', filtro='activas') }}"
+       class="filter-chip {% if filtro == 'activas' %}selected{% endif %}">
+        <i class="bi bi-lightning-charge-fill"></i> Activas
+        <span class="filter-count">{{ total_activas }}</span>
+    </a>
+    <a href="{{ url_for('promociones', filtro='programadas') }}"
+       class="filter-chip {% if filtro == 'programadas' %}selected{% endif %}">
+        <i class="bi bi-calendar-check-fill"></i> Programadas
+        <span class="filter-count">{{ total_programadas }}</span>
+    </a>
+    <a href="{{ url_for('promociones', filtro='expiradas') }}"
+       class="filter-chip {% if filtro == 'expiradas' %}selected{% endif %}">
+        <i class="bi bi-calendar-x-fill"></i> Expiradas
+        <span class="filter-count">{{ total_expiradas }}</span>
+    </a>
+</section>
+
+{% if promociones %}
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Aplica a</th>
+                    <th>%</th>
+                    <th>Vigencia</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for promo in promociones %}
+                    <tr>
+                        <td>#{{ promo.id }}</td>
+                        <td>
+                            {% if promo.producto %}
+                                <strong>{{ promo.producto }}</strong>
+                                <small>{{ promo.producto_codigo }}</small>
+                            {% elif promo.categoria %}
+                                <strong>{{ promo.categoria }}</strong>
+                                <small>Categoría completa</small>
+                            {% else %}
+                                <em>Sin objetivo</em>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ promo.porcentaje }}%</strong></td>
+                        <td>
+                            {{ promo.fecha_inicio.strftime('%d/%m/%Y %H:%M') }}<br>
+                            <small>hasta {{ promo.fecha_fin.strftime('%d/%m/%Y %H:%M') }}</small>
+                        </td>
+                        <td>
+                            {% if promo.estado == 'activa' %}
+                                <span class="stock-badge disponible">ACTIVA</span>
+                            {% elif promo.estado == 'programada' %}
+                                <span class="stock-badge bajo">PROGRAMADA</span>
+                            {% elif promo.estado == 'expirada' %}
+                                <span class="stock-badge agotado">EXPIRADA</span>
+                            {% else %}
+                                <span class="stock-badge">INACTIVA</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('editar_promocion', id=promo.id) }}"
+                                   class="btn-small edit">
+                                    <i class="bi bi-pencil-fill"></i> Editar
+                                </a>
+                                {% if promo.activo %}
+                                    <form method="POST"
+                                          action="{{ url_for('desactivar_promocion', id=promo.id) }}"
+                                          class="inline-form"
+                                          onsubmit="return confirm('¿Desactivar esta promoción?');">
+                                        <button type="submit" class="btn-small delete">
+                                            <i class="bi bi-x-circle-fill"></i> Desactivar
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% else %}
+
+    <section class="empty-state">
+        <div class="empty-icon"><i class="bi bi-tags"></i></div>
+        <h3>No hay promociones</h3>
+        <p>Crea tu primera promoción para empezar a ofrecer descuentos.</p>
+        <a href="{{ url_for('nueva_promocion') }}" class="btn-primary">
+            <i class="bi bi-plus-lg"></i> Crear promoción
+        </a>
+    </section>
+
+{% endif %}
+
+{% endblock %}
