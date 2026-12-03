@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{% if modo == 'editar' %}Editar{% else %}Nueva{% endif %} promoción{% endblock %}
+{% block page_title %}{% if modo == 'editar' %}Editar{% else %}Nueva{% endif %} promoción{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-header">
+    <div>
+        <span class="section-kicker">PROMOCIONES</span>
+        <h2>{% if modo == 'editar' %}Editar{% else %}Nueva{% endif %} promoción</h2>
+        <p>Configura el descuento y su vigencia.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{{ url_for('promociones') }}" class="btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+</section>
+
+<form method="POST"
+      action="{% if modo == 'editar' %}{{ url_for('actualizar_promocion', id=promocion.id) }}{% else %}{{ url_for('guardar_promocion') }}{% endif %}"
+      class="form-card">
+
+    <section class="form-section">
+        <h3>Aplica a</h3>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Tipo de promoción</label>
+                <select name="tipo" id="tipo-promo" required>
+                    <option value="producto"
+                        {% if promocion and promocion.producto_id %}selected{% endif %}>
+                        Producto individual
+                    </option>
+                    <option value="categoria"
+                        {% if promocion and promocion.categoria_id %}selected{% endif %}>
+                        Categoría completa
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group" id="campo-producto">
+            <label>Producto</label>
+            <select name="producto_id">
+                <option value="">Selecciona un producto</option>
+                {% for p in productos %}
+                    <option value="{{ p.id }}"
+                        {% if promocion and promocion.producto_id == p.id %}selected{% endif %}>
+                        {{ p.codigo }} — {{ p.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group" id="campo-categoria" style="display:none;">
+            <label>Categoría</label>
+            <select name="categoria_id">
+                <option value="">Selecciona una categoría</option>
+                {% for c in categorias %}
+                    <option value="{{ c.id }}"
+                        {% if promocion and promocion.categoria_id == c.id %}selected{% endif %}>
+                        {{ c.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+    </section>
+
+    <section class="form-section">
+        <h3>Descuento</h3>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Porcentaje (%)</label>
+                <input type="number"
+                       name="porcentaje"
+                       min="1"
+                       max="100"
+                       step="0.01"
+                       value="{{ promocion.porcentaje if promocion else '' }}"
+                       required>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="form-section">
+        <h3>Vigencia</h3>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Fecha y hora de inicio</label>
+                <input type="datetime-local"
+                       name="fecha_inicio"
+                       value="{% if promocion %}{{ promocion.fecha_inicio.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                       required>
+            </div>
+            <div class="form-group">
+                <label>Fecha y hora de fin</label>
+                <input type="datetime-local"
+                       name="fecha_fin"
+                       value="{% if promocion %}{{ promocion.fecha_fin.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"
+                       required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Descripción (opcional)</label>
+            <input type="text"
+                   name="descripcion"
+                   maxlength="255"
+                   value="{{ promocion.descripcion if promocion else '' }}"
+                   placeholder="Ej: Promo de temporada">
+        </div>
+
+    </section>
+
+    <div class="form-actions">
+        <a href="{{ url_for('promociones') }}" class="btn-secondary">Cancelar</a>
+        <button type="submit" class="btn-primary">
+            <i class="bi bi-check-lg"></i>
+            {% if modo == 'editar' %}Guardar cambios{% else %}Crear promoción{% endif %}
+        </button>
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const tipoSelect = document.getElementById("tipo-promo");
+    const campoProducto = document.getElementById("campo-producto");
+    const campoCategoria = document.getElementById("campo-categoria");
+
+    function actualizarCampos() {
+        if (tipoSelect.value === "producto") {
+            campoProducto.style.display = "block";
+            campoCategoria.style.display = "none";
+        } else {
+            campoProducto.style.display = "none";
+            campoCategoria.style.display = "block";
+        }
+    }
+
+    tipoSelect.addEventListener("change", actualizarCampos);
+    actualizarCampos();
+</script>
+{% endblock %}
