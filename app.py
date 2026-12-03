@@ -759,10 +759,15 @@ def inventario():
 # ============================================================
 # CLIENTES
 # ============================================================
+import math  # ponlo arriba del archivo, junto a los demás imports
+
 @app.route("/clientes")
 @login_required
 def clientes():
     busqueda = request.args.get("buscar", "").strip()
+    pagina = request.args.get("pagina", 1, type=int)
+    por_pagina = 10
+
     cursor = mysql.connection.cursor(DictCursor)
     base_query = """
         SELECT c.id, c.telefono, c.nombre, c.correo, c.direccion,
@@ -776,8 +781,20 @@ def clientes():
         cursor.execute(base_query + " ORDER BY c.id DESC")
     clientes_lista = cursor.fetchall()
     cursor.close()
-    return render_template("clientes/lista.html", clientes=clientes_lista, busqueda=busqueda)
 
+    # Paginación
+    total_paginas = max(1, math.ceil(len(clientes_lista) / por_pagina))
+    pagina = max(1, min(pagina, total_paginas))
+    inicio = (pagina - 1) * por_pagina
+    clientes_pagina = clientes_lista[inicio:inicio + por_pagina]
+
+    return render_template(
+        "clientes/lista.html",
+        clientes=clientes_pagina,
+        busqueda=busqueda,
+        pagina=pagina,
+        total_paginas=total_paginas,
+    )
 @app.route("/clientes/nuevo")
 @login_required
 def nuevo_cliente(): return render_template("clientes/formulario.html", cliente=None, modo="nuevo")
