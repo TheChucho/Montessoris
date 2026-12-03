@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Gestión de clientes{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-header">
+    <div>
+        <span class="section-kicker">COMERCIAL</span>
+        <h2>Clientes</h2>
+        <p>Administra la información de los clientes registrados.</p>
+    </div>
+
+    <div class="page-actions">
+        <a href="{{ url_for('nuevo_cliente') }}" class="btn-primary">
+            <i class="bi bi-person-plus-fill"></i>
+            Nuevo cliente
+        </a>
+    </div>
+</section>
+
+<!-- ============ BUSCADOR ============ -->
+<section class="catalog-toolbar">
+
+    <form method="GET" action="{{ url_for('clientes') }}" class="catalog-search-form">
+
+        <div class="search-input-wrap">
+            <i class="bi bi-search"></i>
+            <input type="search" name="buscar" placeholder="Buscar por teléfono, nombre, correo o dirección..." value="{{ busqueda or '' }}" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn-primary">Buscar</button>
+
+        {% if busqueda %}
+            <a href="{{ url_for('clientes') }}" class="btn-secondary">
+                <i class="bi bi-x-lg"></i> Limpiar
+            </a>
+        {% endif %}
+
+    </form>
+
+    <div class="catalog-summary">
+        <i class="bi bi-people-fill"></i>
+        <div>
+            <strong>{{ total_registros }}</strong>
+            <span>cliente{% if total_registros != 1 %}s{% endif %}</span>
+        </div>
+    </div>
+
+</section>
+
+{% if clientes %}
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width:70px;">ID</th>
+                    <th>Cliente</th>
+                    <th>Contacto</th>
+                    <th>Dirección</th>
+                    <th style="width:200px;">Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for cliente in clientes %}
+                    <tr>
+                        <td><span class="row-id">#{{ cliente.id }}</span></td>
+                        <td>
+                            <div class="row-with-avatar">
+                                <div class="table-avatar">{{ cliente.nombre[0]|upper }}</div>
+                                <div>
+                                    <strong>{{ cliente.nombre }}</strong>
+                                    <small><i class="bi bi-telephone-fill"></i> {{ cliente.telefono }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if cliente.correo %}
+                                <span class="info-line"><i class="bi bi-envelope-fill"></i> {{ cliente.correo }}</span>
+                            {% else %}
+                                <span class="text-muted"><i class="bi bi-dash-circle"></i> Sin correo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if cliente.direccion %}
+                                <span class="info-line"><i class="bi bi-geo-alt-fill"></i> {{ cliente.direccion }}</span>
+                            {% else %}
+                                <span class="text-muted"><i class="bi bi-dash-circle"></i> Sin dirección</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('editar_cliente', id=cliente.id) }}" class="btn-small edit">
+                                    <i class="bi bi-pencil-fill"></i> Editar
+                                </a>
+
+                                {% if cliente.puede_eliminar %}
+                                    <form method="POST" action="{{ url_for('eliminar_cliente', id=cliente.id) }}" onsubmit="return confirm('¿Deseas eliminar este cliente?');" class="inline-form">
+                                        <button type="submit" class="btn-small delete">
+                                            <i class="bi bi-trash-fill"></i> Eliminar
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="badge-locked" title="Este cliente tiene pedidos o ventas asociadas">
+                                        <i class="bi bi-lock-fill"></i> Con movimientos
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============ PAGINACIÓN ============ -->
+    {% if total_paginas > 1 %}
+    <div class="pagination-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 10px 0;">
+        
+        <div style="color: #888; font-size: 0.9rem;">
+            Mostrando página <strong>{{ pagina }}</strong> de <strong>{{ total_paginas }}</strong>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+            {% if pagina > 1 %}
+                <a href="{{ url_for('clientes', pagina=pagina-1, buscar=busqueda) }}" class="btn-secondary" style="padding: 8px 15px;">
+                    <i class="bi bi-chevron-left"></i> Anterior
+                </a>
+            {% else %}
+                <button class="btn-secondary" disabled style="padding: 8px 15px; opacity: 0.5; cursor: not-allowed;">
+                    <i class="bi bi-chevron-left"></i> Anterior
+                </button>
+            {% endif %}
+
+            {% if pagina < total_paginas %}
+                <a href="{{ url_for('clientes', pagina=pagina+1, buscar=busqueda) }}" class="btn-primary" style="padding: 8px 15px;">
+                    Siguiente <i class="bi bi-chevron-right"></i>
+                </a>
+            {% else %}
+                <button class="btn-primary" disabled style="padding: 8px 15px; opacity: 0.5; cursor: not-allowed;">
+                    Siguiente <i class="bi bi-chevron-right"></i>
+                </button>
+            {% endif %}
+        </div>
+
+    </div>
+    {% endif %}
+
+{% else %}
+
+    <section class="empty-state">
+        <div class="empty-icon"><i class="bi bi-person-x"></i></div>
+        <h3>{% if busqueda %}No encontramos clientes{% else %}Aún no hay clientes registrados{% endif %}</h3>
+        <p>
+            {% if busqueda %}Prueba con otro nombre, teléfono, correo o dirección.
+            {% else %}Registra el primer cliente para comenzar a gestionar tus ventas.{% endif %}
+        </p>
+        {% if busqueda %}
+            <a href="{{ url_for('clientes') }}" class="btn-secondary"><i class="bi bi-arrow-left"></i> Ver todos</a>
+        {% else %}
+            <a href="{{ url_for('nuevo_cliente') }}" class="btn-primary"><i class="bi bi-person-plus-fill"></i> Registrar primer cliente</a>
+        {% endif %}
+    </section>
+
+{% endif %}
+
+{% endblock %}
